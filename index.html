@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDYFLOW AI</title>
+<style>
+:root {
+  --bg:#090b14; --panel:#121625; --border:#252d42;
+  --text:#f1f4ff; --muted:#929bb3;
+  --purple:#9270ff; --blue:#42baff; --green:#43dfad;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Arial,sans-serif; min-height:100vh;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:230px;background:#0e1220;border-right:1px solid var(--border);
+  padding:25px 17px;flex-shrink:0;
+}
+.logo {font-size:21px;font-weight:800;margin-bottom:35px}
+.logo span {color:var(--purple)}
+.nav {display:grid;gap:9px}
+.nav button {
+  background:transparent;border:0;color:var(--muted);
+  padding:13px;border-radius:9px;text-align:left;
+}
+.nav button.active,.nav button:hover {
+  background:#25213d;color:white;
+}
+.sidebar-note {margin-top:40px;color:var(--muted);font-size:12px;line-height:1.7}
+main {flex:1;padding:30px;max-width:1250px;margin:auto;width:100%}
+header {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+h1 {font-size:27px;margin:0 0 7px}
+p {color:var(--muted)}
+.date {font-size:13px;color:var(--muted)}
+.avatar {
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  padding:12px;border-radius:12px;font-weight:bold
+}
+.grid {display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card {
+  background:var(--panel);border:1px solid var(--border);
+  padding:19px;border-radius:14px;min-width:0;
+}
+.stat-label {font-size:13px;color:var(--muted)}
+.stat {font-size:29px;font-weight:bold;margin:13px 0 5px}
+.stat-sub {font-size:12px;color:var(--green)}
+.section {margin-top:24px}
+.section-head {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+h2 {font-size:18px;margin:0}
+.content-grid {display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.btn {
+  border:0;border-radius:8px;padding:10px 14px;
+  background:linear-gradient(110deg,var(--purple),#5c8cff);
+  color:white;font-weight:bold;
+}
+.btn.secondary {background:#252d42;color:white}
+.btn.danger {background:#48252f;color:#ff9da9}
+input,select {
+  background:#0c1120;border:1px solid var(--border);
+  color:white;padding:11px;border-radius:8px;width:100%;min-width:0;
+}
+input::placeholder {color:#77819a}
+.form-row {display:flex;gap:8px;margin-top:13px}
+.form-row input,.form-row select {flex:1}
+.task {
+  display:flex;align-items:center;gap:11px;
+  padding:13px 0;border-bottom:1px solid var(--border);
+}
+.task:last-child {border:0}
+.task input {width:17px;height:17px;accent-color:var(--purple)}
+.task-name {flex:1;font-size:14px}
+.done {text-decoration:line-through;color:var(--muted)}
+.tag {font-size:11px;color:#bcaaff;background:#292341;padding:5px 8px;border-radius:20px}
+.empty {color:var(--muted);font-size:13px;padding:15px 0}
+.subject {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--border)
+}
+.bar {height:7px;background:#252d42;border-radius:20px;margin-top:12px;overflow:hidden}
+.bar span {display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:20px}
+.timer {text-align:center;padding:15px}
+.timer-display {font-size:49px;font-weight:bold;letter-spacing:3px;margin:20px 0}
+.timer-controls {display:flex;justify-content:center;gap:9px}
+.schedule-item {padding:13px;border-left:3px solid var(--purple);background:#191d30;border-radius:7px;margin-top:10px;font-size:14px}
+.schedule-item small {display:block;color:var(--muted);margin-top:5px}
+footer {text-align:center;color:var(--muted);font-size:11px;margin-top:35px}
+.view {display:none}
+.view.active {display:block}
+.mobile-menu {display:none}
+@media(max-width:850px) {
+  .grid {grid-template-columns:repeat(2,1fr)}
+  .content-grid {grid-template-columns:1fr}
+}
+@media(max-width:600px) {
+  .sidebar {display:none}
+  main {padding:19px 14px}
+  header {align-items:flex-start}
+  h1 {font-size:22px}
+  .mobile-menu {display:block}
+  .grid {gap:9px}
+  .card {padding:13px}
+  .stat {font-size:24px}
+  .form-row {flex-wrap:wrap}
+  .form-row>* {min-width:100%}
+  .timer-display {font-size:39px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">STUDY<span>FLOW</span> AI.</div>
+  <div class="nav">
+    <button class="active" onclick="showView('dashboard',this)">◈ Dashboard</button>
+    <button onclick="showView('tasks',this)">✓ My Tasks</button>
+    <button onclick="showView('subjects',this)">▤ Subjects</button>
+    <button onclick="showView('planner',this)">✦ Smart Planner</button>
+    <button onclick="showView('timer',this)">◷ Study Timer</button>
+  </div>
+  <div class="sidebar-note">YOUR PERSONAL STUDY SPACE<br><br>Stay focused. Work hard. Achieve more.</div>
+</aside>
+
+<main>
+<header>
+  <div>
+    <div class="date" id="today"></div>
+    <h1>Welcome back, Student 👋</h1>
+    <p>Let's make today productive.</p>
+  </div>
+  <div class="avatar">SF</div>
+</header>
+
+<section class="view active" id="dashboard">
+  <div class="grid">
+    <div class="card"><div class="stat-label">Total Tasks</div><div class="stat" id="total">0</div><div class="stat-sub">Your study workload</div></div>
+    <div class="card"><div class="stat-label">Completed</div><div class="stat" id="completed">0</div><div class="stat-sub">Tasks finished</div></div>
+    <div class="card"><div class="stat-label">Study Time</div><div class="stat" id="hours">0m</div><div class="stat-sub">Time tracked today</div></div>
+    <div class="card"><div class="stat-label">Progress</div><div class="stat" id="progress">0%</div><div class="stat-sub">Daily completion</div></div>
+  </div>
+
+  <div class="section content-grid">
+    <div class="card">
+      <div class="section-head"><h2>Today's Tasks</h2><button class="btn" onclick="showView('tasks')">+ Add</button></div>
+      <div id="dashboardTasks"></div>
+    </div>
+    <div class="card">
+      <h2>Daily Goal</h2>
+      <div class="stat" id="goalHours">6 Hours</div>
+      <p>Keep pushing towards your target.</p>
+      <div class="bar"><span id="goalBar" style="width:0%"></span></div>
+      <p id="goalText">0% of your daily study goal</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="tasks">
+  <div class="card">
+    <div class="section-head"><h2>My Study Tasks</h2></div>
+    <div class="form-row">
+      <input id="taskInput" placeholder="What do you need to study?">
+      <select id="taskSubject"><option>General</option></select>
+      <button class="btn" onclick="addTask()">Add Task</button>
+    </div>
+    <div id="allTasks" class="section"></div>
+  </div>
+</section>
+
+<section class="view" id="subjects">
+  <div class="card">
+    <h2>My Subjects</h2>
+    <div class="form-row">
+      <input id="subjectInput" placeholder="Enter subject name">
+      <button class="btn" onclick="addSubject()">Add Subject</button>
+    </div>
+    <div id="subjectList" class="section"></div>
+  </div>
+</section>
+
+<section class="view" id="planner">
+  <div class="card">
+    <h2>✦ Smart Study Planner</h2>
+    <p>Create a simple study schedule based on your available time and subjects.</p>
+    <div class="form-row">
+      <input type="time" id="startTime" value="14:00">
+      <input type="number" id="available" value="3" min="1" max="12" placeholder="Hours available">
+    </div>
+    <div class="form-row">
+      <button class="btn" onclick="generatePlan()">Generate My Schedule ✦</button>
+    </div>
+    <div id="schedule" class="section"></div>
+    <p style="font-size:11px">This first version uses a built-in scheduling algorithm, not a live AI model.</p>
+  </div>
+</section>
+
+<section class="view" id="timer">
+  <div class="card timer">
+    <h2>Focus Session</h2>
+    <p>Concentrate on one task at a time.</p>
+    <div class="timer-display" id="clock">25:00</div>
+    <div class="timer-controls">
+      <button class="btn" id="timerButton" onclick="toggleTimer()">Start</button>
+      <button class="btn secondary" onclick="resetTimer()">Reset</button>
+    </div>
+    <p id="timerStatus">Ready for a productive session?</p>
+  </div>
+</section>
+
+<footer>STUDYFLOW AI · BUILD YOUR FUTURE ONE DAY AT A TIME</footer>
+</main>
+</div>
+
+<script>
+const get = key => JSON.parse(localStorage.getItem(key) || "null");
+let tasks = get("sf_tasks") || [];
+let subjects = get("sf_subjects") || ["Accounting","Finance","English"];
+let studySeconds = Number(get("sf_seconds")) || 0;
+let remaining = 1500;
+let interval = null;
+
+function save() {
+  localStorage.setItem("sf_tasks",JSON.stringify(tasks));
+  localStorage.setItem("sf_subjects",JSON.stringify(subjects));
+  localStorage.setItem("sf_seconds",studySeconds);
+  render();
+}
+
+function showView(id,button) {
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+  render();
+}
+
+function addTask() {
+  const input=document.getElementById("taskInput");
+  if(!input.value.trim()) return alert("Enter a task first!");
+  tasks.push({id:Date.now(),name:input.value.trim(),subject:document.getElementById("taskSubject").value,done:false});
+  input.value="";
+  save();
+}
+
+function toggleTask(id) {
+  tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+  save();
+}
+
+function deleteTask(id) {
+  tasks=tasks.filter(t=>t.id!==id);
+  save();
+}
+
+function addSubject() {
+  const input=document.getElementById("subjectInput");
+  const name=input.value.trim();
+  if(!name) return;
+  if(subjects.includes(name)) return alert("Subject already exists!");
+  subjects.push(name);
+  input.value="";
+  save();
+}
+
+function deleteSubject(name) {
+  subjects=subjects.filter(s=>s!==name);
+  save();
+}
+
+function render() {
+  const done=tasks.filter(t=>t.done).length;
+  const percent=tasks.length?Math.round(done/tasks.length*100):0;
+  document.getElementById("total").textContent=tasks.length;
+  document.getElementById("completed").textContent=done;
+  document.getElementById("progress").textContent=percent+"%";
+  document.getElementById("hours").textContent=Math.floor(studySeconds/3600)+"h "+Math.floor(studySeconds%3600/60)+"m";
+  document.getElementById("goalBar").style.width=Math.min(100,studySeconds/21600*100)+"%";
+  document.getElementById("goalText").textContent=Math.round(studySeconds/21600*100)+"% of your daily study goal";
+  document.getElementById("dashboardTasks").innerHTML=tasks.length?tasks.slice(0,5).map(taskHTML).join(""):'<div class="empty">No tasks yet. Add your first task!</div>';
+  document.getElementById("allTasks").innerHTML=tasks.length?tasks.map(taskHTML).join(""):'<div class="empty">Your task list is empty.</div>';
+  document.getElementById("subjectList").innerHTML=subjects.map(s=>`<div class="subject"><span>📚 ${escapeHTML(s)}</span><button class="btn danger" onclick="deleteSubject(${JSON.stringify(s).replace(/</g,"\\u003c")})">Remove</button></div>`).join("") || '<div class="empty">Add your first subject.</div>';
+  document.getElementById("taskSubject").innerHTML=subjects.map(s=>`<option>${escapeHTML(s)}</option>`).join("")+'<option>General</option>';
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function taskHTML(t) {
+  return `<div class="task">
+    <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+    <span class="task-name ${t.done?"done":""}">${escapeHTML(t.name)}</span>
+    <span class="tag">${escapeHTML(t.subject)}</span>
+    <button class="btn danger" onclick="deleteTask(${t.id})">×</button>
+  </div>`;
+}
+
+function generatePlan() {
+  const available=Math.max(1,Math.min(12,Number(document.getElementById("available").value)||1));
+  const start=document.getElementById("startTime").value;
+  const pending=tasks.filter(t=>!t.done);
+  const items=pending.length?pending:subjects.map(s=>({name:"Study "+s,subject:s}));
+  const startMinutes=Number(start.split(":")[0])*60+Number(start.split(":")[1]);
+  const slot=Math.floor(available*60/items.length);
+  let html="<h2>Your Study Schedule</h2>";
+  items.forEach((t,i)=>{
+    const from=startMinutes+i*slot;
+    const to=from+slot;
+    const format=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+    html+=`<div class="schedule-item"><b>${format(from)} – ${format(to)}</b><br>${escapeHTML(t.name)}<small>${escapeHTML(t.subject||"Study session")}</small></div>`;
+  });
+  document.getElementById("schedule").innerHTML=html;
+}
+
+function updateClock() {
+  document.getElementById("clock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+}
+
+function toggleTimer() {
+  if(interval) {
+    clearInterval(interval);interval=null;
+    document.getElementById("timerButton").textContent="Resume";
+    document.getElementById("timerStatus").textContent="Timer paused.";
+  } else {
+    document.getElementById("timerButton").textContent="Pause";
+    document.getElementById("timerStatus").textContent="Stay focused! You got this.";
+    interval=setInterval(()=>{
+      remaining--;
+      studySeconds++;
+      localStorage.setItem("sf_seconds",studySeconds);
+      updateClock();
+      if(studySeconds%5===0) render();
+      if(remaining<=0) {
+        clearInterval(interval);interval=null;
+        remaining=1500;updateClock();render();
+        document.getElementById("timerButton").textContent="Start";
+        document.getElementById("timerStatus").textContent="Session complete! Take a break.";
+        alert("Great work! Focus session completed.");
+      }
+    },1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(interval);interval=null;remaining=1500;
+  updateClock();
+  document.getElementById("timerButton").textContent="Start";
+  document.getElementById("timerStatus").textContent="Timer reset.";
+}
+
+document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+render();
+updateClock();
+</script>
+</body>
+</html>
